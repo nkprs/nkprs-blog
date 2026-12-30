@@ -1,15 +1,11 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Технический блог</title>
-  </head>
-  <body>
-    <main>
-      <h1>Технический блог</h1>
-      <p>Пока здесь нет статей.</p>
-    </main>
-  </body>
-</html>
+---
+import Base from '../layouts/Base.astro'
+import { map } from '../lib/posts'
+import { address } from '../lib/paths.mjs'
+---
+<Base root lang="ru" title="Технический блог" description="Выберите язык блога · Choose a language">
+  <h1>Технический блог</h1>
+  <p class="lead" lang="en">Engineering blog</p>
+  <a class="row" href={address(map,'ru').pathname}>Русский <span>→</span></a>
+  <a class="row" href={address(map,'en').pathname} lang="en">English <span>→</span></a>
+</Base>

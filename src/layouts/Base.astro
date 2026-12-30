@@ -1,0 +1,74 @@
+---
+import Analytics from '../components/Analytics.astro'
+import { map, other, type Lang } from '../lib/posts'
+import { href, address, link } from '../lib/paths.mjs'
+interface Props {
+  lang: Lang
+  title: string
+  description: string
+  slug?: string
+  translated?: string
+  root?: boolean
+}
+const {lang, title, description, slug, translated, root} = Astro.props
+const base = import.meta.env.BASE_URL
+const alt = other(lang)
+const canonical = root ? new URL(href(base), Astro.site) : address(map, lang, slug)
+const paired = !slug || !!translated
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title} · nkprs</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical.href} />
+  <meta property="og:type" content={slug ? 'article' : 'website'} />
+  <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
+  <link rel="icon" href={href(base, 'favicon.svg')} />
+  <link rel="canonical" href={canonical} />
+  {paired && <>
+    <link rel="alternate" hreflang={lang} href={address(map, lang, slug)} />
+    <link rel="alternate" hreflang={alt} href={address(map, alt, translated)} />
+    {!slug && <link rel="alternate" hreflang="x-default" href={new URL(href(base), Astro.site)} />}
+  </>}
+  <Analytics />
+</head>
+<body>
+  <header>
+    <a class="brand" href={href(base)}><span>/</span>nkprs</a>
+    {!root && <nav><strong>{lang.toUpperCase()}</strong>
+      {paired && <a lang={alt} href={link(map,lang,alt,translated)}>{alt.toUpperCase()}</a>}
+    </nav>}
+  </header>
+  <main><slot /></main>
+</body>
+</html>
+<style is:global>
+  :root { color-scheme: light; --accent:#096552; --muted:#52645f; --line:#d5dfda; background:#f9fbf8; color:#152620; font: 18px/1.65 system-ui,sans-serif }
+  body { max-width: 70ch; margin:auto; padding: 0 5vw 5rem }
+  header, nav, .row {display:flex; align-items:center; gap:1rem}
+  header,.row {justify-content:space-between; border-bottom:1px solid var(--line); padding:1.2rem 0}
+  header,.meta, time {font: .85rem/1.6 ui-monospace,monospace; color:var(--muted)}
+  a {color:var(--accent); text-underline-offset:.2em}
+  a:hover {text-decoration-thickness:2px}
+  .brand {color:inherit; font:bold 1.25rem monospace; text-decoration:none}
+  .brand span {color:var(--accent)}
+  main {margin-top:clamp(2rem,7vw,5rem); overflow-wrap:anywhere}
+  h1,h2 {line-height:1.15; letter-spacing:-.04em}
+  h1 {font-size:clamp(2rem,6vw,3rem); margin:.6em 0}
+  h2 {font-size:1.45rem; margin:1.6em 0 .6em}
+  .lead {color:var(--muted); margin-bottom:2.5rem}
+  .row {font-weight:600; text-decoration:none; border-top:1px solid var(--line)}
+  .row + .row {border-top:0}
+  .row:hover {text-decoration:underline}
+  section {border-top:1px solid var(--line); padding:1.4rem 0}
+  section h2 {margin-top:.4em}
+  img {display:block; max-width:100%; height:auto; margin:2rem auto}
+  pre {overflow-x:auto; padding:1rem; border-radius:.6rem; font-size:.87rem}
+  article {margin-top:2rem}
+</style>

@@ -1,0 +1,31 @@
+import { getCollection } from 'astro:content'
+import ru from '../i18n/ru.json'
+import en from '../i18n/en.json'
+import { targets } from './paths.mjs'
+
+export const labels = { ru, en }
+export type Lang = keyof typeof labels
+export const other = (lang: Lang) => (lang === 'ru' ? 'en' : 'ru')
+export const map = targets(import.meta.env.SITE!, import.meta.env.BASE_URL)
+export function formatDate(date: string, lang: Lang) {
+  return new Date(date).toLocaleDateString(lang, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  })
+}
+export async function posts() {
+  const draft = import.meta.env.DEV && import.meta.env.BLOG_DRAFT === '1'
+  const entries = await getCollection(
+    'posts',
+    ({ data }) => data.draft === draft,
+  )
+  for (const { id, data } of entries) {
+    if (id !== data.id + '/' + data.lang)
+      throw Error('Invalid post path: ' + id)
+  }
+  return entries.sort(
+    (a, b) =>
+      b.data.date.localeCompare(a.data.date) ||
+      a.data.slug.localeCompare(b.data.slug),
+  )
+}

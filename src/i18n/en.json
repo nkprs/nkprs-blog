@@ -1,0 +1,9 @@
+{
+  "title": "Engineering blog",
+  "description": "Notes on development, tools and how software works.",
+  "archive": "Articles",
+  "empty": "No articles in English yet.",
+  "other": "Читать на русском",
+  "back": "All articles",
+  "draft": "Local draft"
+}

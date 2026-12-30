@@ -1,0 +1,27 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+import Base from '../../../layouts/Base.astro'
+import { labels, map, posts, formatDate } from '../../../lib/posts'
+import { link } from '../../../lib/paths.mjs'
+export async function getStaticPaths() {
+  const entries = await posts()
+  return entries.map(post => {
+    const {lang,slug,id} = post.data
+    const translated = entries.find(p => p.data.id === id && p.data.lang !== lang)?.data.slug
+    return {params:{lang,slug}, props:{post,translated}}
+  })
+}
+interface Props {post: CollectionEntry<'posts'>; translated?: string}
+const {post,translated} = Astro.props
+const {lang,title,description,slug,date,tags,draft} = post.data
+const {Content} = await render(post)
+---
+<Base {lang} {title} {description} {slug} {translated}>
+  <a href={link(map,lang,lang)}>← {labels[lang].back}</a>
+  <article>
+    {draft && <strong>{labels[lang].draft}</strong>}
+    <div class="meta"><time datetime={date}>{formatDate(date,lang)}</time> · {tags.join(' / ')}</div>
+    <h1>{title}</h1>
+    <Content />
+  </article>
+</Base>
