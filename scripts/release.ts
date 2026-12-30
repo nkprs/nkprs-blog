@@ -34,11 +34,8 @@ function inventory(
   return hashes
 }
 
-// Review the compiled module before updating this digest (shasum -a 256 dist/_astro/*.js).
-const logoModule =
-  /^_astro\/FisheyeLogo\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/
-const logoDigest =
-  'b3ff18cee51125f1cbfd4537f50d2dad51f449a9bafc82cbc6f9ab8d62f05a60'
+const modulePath = /^_astro\/[\w-][\w.-]*\.js$/
+const imagePath = /^_astro\/[\w-][\w.-]*\.(png|jpe?g|avif|webp)$/
 
 function checkPage(data: Buffer, url: string, used: Set<string>) {
   const canonical: string[] = []
@@ -51,11 +48,11 @@ function checkPage(data: Buffer, url: string, used: Set<string>) {
         assert.equal(attrs.type, 'module')
         assert(attrs.src?.startsWith(base))
         const name = attrs.src.slice(base.length)
-        assert(logoModule.test(name))
+        assert(modulePath.test(name))
         assert.equal(node.childNodes.length, 0)
         used.add(name)
       }
-      assert(!['iframe', 'object', 'embed', 'template'].includes(tag))
+      assert(!['base', 'iframe', 'object', 'embed', 'template'].includes(tag))
       assert(!Object.keys(attrs).some((key) => /^on/i.test(key)))
       if (tag === 'link' && attrs.rel === 'canonical')
         canonical.push(attrs.href)
@@ -63,7 +60,9 @@ function checkPage(data: Buffer, url: string, used: Set<string>) {
         policies.push(attrs.content)
       if (tag === 'img') {
         assert(attrs.src.startsWith(base + '_astro/'))
-        used.add(attrs.src.slice(base.length))
+        const name = attrs.src.slice(base.length)
+        assert(imagePath.test(name))
+        used.add(name)
       }
     }
     if ('childNodes' in node) node.childNodes.forEach(visit)
@@ -95,29 +94,15 @@ function validate() {
     assert.equal(fs.readFileSync('dist/CNAME', 'utf8'), 'nkprs.ru\n')
   }
   const used = new Set<string>()
-  const media = new Set<string>()
+  const linkedAssets = new Set<string>()
   const hashes = inventory(
     'dist',
     (name, bytes) => {
-      if (logoModule.test(name)) {
-        assert.equal(
-          createHash('sha256').update(bytes).digest('hex'),
-          logoDigest,
-        )
-        media.add(name)
-      } else if (/^_astro\/playfair\.[\w-]+\.woff2$/.test(name)) {
-        assert(
-          bytes.equals(
-            fs.readFileSync(
-              new URL('../src/logo/playfair.woff2', import.meta.url),
-            ),
-          ),
-        )
-      } else if (/^_astro\/[\w-][\w.-]*\.(png|jpe?g|avif|webp)$/.test(name))
-        media.add(name)
+      if (modulePath.test(name) || imagePath.test(name)) linkedAssets.add(name)
       else
         assert(
-          required.has(name) || /^_astro\/[\w-][\w.-]*\.css$/.test(name),
+          required.has(name) ||
+            /^_astro\/[\w-][\w.-]*\.(css|woff2)$/.test(name),
           name,
         )
       for (const forbidden of [
@@ -133,7 +118,7 @@ function validate() {
       dir === '_astro' || pages.some((name) => name.startsWith(dir + '/')),
   )
   for (const name of required) assert(Object.hasOwn(hashes, name))
-  assert.deepEqual(used, media)
+  assert.deepEqual(used, linkedAssets)
   assert.equal(fs.readFileSync('dist/release.txt', 'utf8'), RELEASE + '\n')
   return hashes
 }

@@ -129,3 +129,34 @@ test('exact routes, media, scripts, symlinks and CNAME', (t) => {
   write('dist/CNAME', 'nkprs.ru\n')
   check(false, domain)
 })
+
+test('only linked local modules are accepted with either base', (t) => {
+  const { build, check, file, write } = fixture(t)
+  write('dist/_astro/app.123.js', 'export {}')
+  write('dist/_astro/font.456.woff2', 'font')
+  for (const profile of [
+    env,
+    { BLOG_BASE: '/', BLOG_SITE: 'https://nkprs.ru' },
+  ]) {
+    build(profile)
+    if (profile.BLOG_BASE === '/') write('dist/CNAME', 'nkprs.ru\n')
+    const page = file('dist/index.html')
+    const src = profile.BLOG_BASE + '_astro/app.123.js'
+    const tag = '<script type="module" src="' + src + '"></script>'
+    check(true, profile)
+    fs.appendFileSync(page, tag)
+    check(false, profile)
+    for (const extra of [
+      '<script type="module">alert(1)</script>',
+      '<script type="module" src="https://example.org/app.js"></script>',
+      '<base href="https://example.org/">',
+      '<script src="' + src + '"></script>',
+      tag.replace('app.123', 'missing'),
+      tag.replace('></script>', '>alert(1)</script>'),
+    ]) {
+      build(profile)
+      fs.appendFileSync(page, tag + extra)
+      check(true, profile)
+    }
+  }
+})
