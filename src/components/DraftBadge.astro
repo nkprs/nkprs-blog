@@ -1,0 +1,23 @@
+---
+import { labels, type Lang } from '../lib/posts'
+interface Props {
+  lang: Lang
+}
+---
+
+<span>{labels[Astro.props.lang].draft}</span>
+<style>
+  span {
+    display: inline-block;
+    margin: 0 0.6rem 0.4rem 0;
+    padding: 0.15rem 0.55rem;
+    background: #fff1ce;
+    color: #78460a;
+    border: 1px solid #e8ca85;
+    border-radius: 0.35rem;
+    font:
+      600 0.75rem/1.5 system-ui,
+      sans-serif;
+    vertical-align: middle;
+  }
+</style>

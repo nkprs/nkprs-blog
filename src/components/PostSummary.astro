@@ -1,0 +1,28 @@
+---
+import DraftBadge from './DraftBadge.astro'
+import type { CollectionEntry } from 'astro:content'
+import { formatDate, map } from '../lib/posts'
+import { link } from '../lib/paths.mjs'
+interface Props {
+  post: CollectionEntry<'posts'>['data']
+}
+const { lang, date, slug, title, description } = Astro.props.post
+---
+
+<section>
+  {Astro.props.post.draft && <DraftBadge {lang} />}
+  <time datetime={date}>{formatDate(date, lang)}</time>
+  <h2>
+    <a href={link(map, lang, lang, slug)}>{title}</a>
+  </h2>
+  <p>{description}</p>
+</section>
+<style>
+  section {
+    border-top: 1px solid var(--line);
+    padding: 1.4rem 0;
+  }
+  section h2 {
+    margin-top: 0.4em;
+  }
+</style>

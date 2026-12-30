@@ -1,0 +1,15 @@
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem auto;
+}
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.6rem;
+  font-size: 0.87rem;
+}
+article {
+  margin-top: 2rem;
+}

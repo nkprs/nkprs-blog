@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light;
+  --mono: 0.85rem/1.6 ui-monospace, monospace;
+  --accent: #096552;
+  --muted: #52645f;
+  --line: #d5dfda;
+  background: #f9fbf8;
+  color: #152620;
+  font:
+    18px/1.65 system-ui,
+    sans-serif;
+}
+body {
+  max-width: 70ch;
+  margin: auto;
+  padding: 0 5vw 5rem;
+}
+.meta,
+time {
+  font: var(--mono);
+  color: var(--muted);
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+main {
+  margin-top: clamp(2rem, 7vw, 5rem);
+  overflow-wrap: anywhere;
+}
+h1,
+h2 {
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin: 0.6em 0;
+}
+h2 {
+  font-size: 1.45rem;
+  margin: 1.6em 0 0.6em;
+}
+.lead {
+  color: var(--muted);
+  margin-bottom: 2.5rem;
+}

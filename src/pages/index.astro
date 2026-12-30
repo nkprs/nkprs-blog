@@ -3,9 +3,41 @@ import Base from '../layouts/Base.astro'
 import { map } from '../lib/posts'
 import { address } from '../lib/paths.mjs'
 ---
-<Base root lang="ru" title="Технический блог" description="Выберите язык блога · Choose a language">
+
+<Base
+  root
+  lang="ru"
+  title="Технический блог"
+  description="Выберите язык блога · Choose a language"
+>
   <h1>Технический блог</h1>
-  <p class="lead" lang="en">Engineering blog</p>
-  <a class="row" href={address(map,'ru').pathname}>Русский <span>→</span></a>
-  <a class="row" href={address(map,'en').pathname} lang="en">English <span>→</span></a>
+  <p class="lead" lang="en">
+    Engineering blog
+  </p>
+  <a class="row" href={address(map, 'ru').pathname}>
+    Русский <span>→</span>
+  </a>
+  <a class="row" href={address(map, 'en').pathname} lang="en">
+    English <span>→</span>
+  </a>
 </Base>
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding: 1.2rem 0;
+    font-weight: 600;
+    text-decoration: none;
+    border-top: 1px solid var(--line);
+  }
+  .row + .row {
+    border-top: 0;
+  }
+  .row:hover {
+    text-decoration: underline;
+  }
+</style>

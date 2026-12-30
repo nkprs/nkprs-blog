@@ -14,10 +14,10 @@ export function formatDate(date: string, lang: Lang) {
   })
 }
 export async function posts() {
-  const draft = import.meta.env.DEV && import.meta.env.BLOG_DRAFT === '1'
+  const author = import.meta.env.DEV && import.meta.env.BLOG_AUTHOR === '1'
   const entries = await getCollection(
     'posts',
-    ({ data }) => data.draft === draft,
+    ({ data }) => author || !data.draft,
   )
   for (const { id, data } of entries) {
     if (id !== data.id + '/' + data.lang)
