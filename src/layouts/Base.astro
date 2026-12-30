@@ -17,7 +17,11 @@ const base = import.meta.env.BASE_URL
 const site = import.meta.env.DEV ? Astro.url : Astro.site
 const map = import.meta.env.DEV ? targets(Astro.url.origin, base) : releaseMap
 const alt = other(lang)
-const canonical = root ? new URL(href(base), site) : address(map, lang, slug)
+const canonical = import.meta.env.DEV
+  ? new URL(Astro.url.pathname, Astro.url)
+  : root
+    ? new URL(href(base), site)
+    : address(map, lang, slug)
 const paired = !slug || !!translated
 ---
 

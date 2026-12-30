@@ -4,7 +4,11 @@ import type { CollectionEntry } from 'astro:content'
 import { formatDate, map } from '../lib/posts'
 import { link } from '../lib/paths.ts'
 interface Props {
-  post: CollectionEntry<'posts'>['data']
+  post: Pick<
+    CollectionEntry<'posts'>['data'],
+    'lang' | 'date' | 'slug' | 'title' | 'description' | 'draft'
+  >
+  url?: string
 }
 const { lang, date, slug, title, description } = Astro.props.post
 ---
@@ -13,7 +17,7 @@ const { lang, date, slug, title, description } = Astro.props.post
   {Astro.props.post.draft && <DraftBadge {lang} />}
   <time datetime={date}>{formatDate(date, lang)}</time>
   <h2>
-    <a href={link(map, lang, lang, slug)}>{title}</a>
+    <a href={Astro.props.url ?? link(map, lang, lang, slug)}>{title}</a>
   </h2>
   <p>{description}</p>
 </section>

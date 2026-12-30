@@ -1,0 +1,59 @@
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  padding: 0.38em 0.65em;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+button:hover,
+button:active {
+  color: var(--paper);
+  background: var(--accent);
+}
+summary {
+  color: var(--accent);
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2rem 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+th,
+td {
+  padding: 0.6em 0.4em;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font: var(--mono);
+}

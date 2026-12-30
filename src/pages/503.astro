@@ -1,0 +1,6 @@
+---
+import ErrorPage from '../layouts/ErrorPage.astro'
+if (import.meta.env.DEV) Astro.response.status = 503
+---
+
+<ErrorPage code={503} />

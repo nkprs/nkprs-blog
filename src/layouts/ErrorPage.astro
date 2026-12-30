@@ -1,0 +1,95 @@
+---
+import '../styles/global.css'
+import FisheyeLogo from '../components/FisheyeLogo.astro'
+import { href } from '../lib/paths.ts'
+
+interface Props {
+  code: 404 | 500 | 503
+}
+const { code } = Astro.props
+const base = import.meta.env.BASE_URL
+const messages = {
+  404: {
+    title: 'Страница не найдена',
+    text: 'Возможно, в адресе опечатка или страница переехала.',
+    en: 'Page not found. Check the address or browse the archive.',
+  },
+  500: {
+    title: 'Внутренняя ошибка сервера',
+    text: 'Сервер не смог обработать запрос. Попробуйте обновить страницу через минуту.',
+    en: 'Internal server error. Please try again in a minute.',
+  },
+  503: {
+    title: 'Блог временно недоступен',
+    text: 'Попробуйте зайти чуть позже.',
+    en: 'Service unavailable. Please come back later.',
+  },
+}
+const { title, text, en } = messages[code]
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={href(base, 'favicon.svg')} />
+    <title>{code} · {title} · nkprs.blog</title>
+  </head>
+  <body>
+    <header>
+      <FisheyeLogo href={href(base)} />
+    </header>
+    <main>
+      <h1>
+        <span class="ordinal">{code}</span>
+        {title}
+      </h1>
+      <p>{text}</p>
+      <p class="meta" lang="en">
+        {en}
+      </p>
+      <nav>
+        <a href={href(base, 'ru/')}>← Все статьи</a>
+        <a lang="en" href={href(base, 'en/')}>
+          All articles →
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>
+<style>
+  header {
+    border-bottom: 3px double var(--ink);
+    padding: 0.5rem 0;
+  }
+  main {
+    text-align: center;
+    margin-top: clamp(1rem, 5vh, 3rem);
+  }
+  .ordinal {
+    display: block;
+    color: var(--accent);
+    font-size: clamp(5rem, 16vw, 8rem);
+    margin-bottom: 0.24em;
+    letter-spacing: -0.05em;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+  }
+  p {
+    max-width: 42ch;
+    margin: 1rem auto;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1em;
+    border-top: 1px solid var(--line);
+    margin-top: 2rem;
+    padding-top: 1rem;
+    font: var(--mono);
+  }
+</style>

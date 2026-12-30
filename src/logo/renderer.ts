@@ -71,7 +71,7 @@ export function renderer(canvas: HTMLCanvasElement, link: HTMLAnchorElement) {
         const ctx = source.getContext('2d')!
         ctx.scale(source.width / width, source.height / height)
         const style = getComputedStyle(link)
-        ctx.font = '700 ' + style.fontSize + ' Playfair'
+        ctx.font = style.fontWeight + ' ' + style.fontSize + ' Playfair'
         ctx.fontKerning = 'normal'
         ctx.textAlign = 'center'
         const text = link.querySelector('span')!.textContent!

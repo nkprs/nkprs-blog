@@ -1,4 +1,5 @@
 ---
+import { guide } from '../../lib/styleguide'
 import PostSummary from '../../components/PostSummary.astro'
 import Base from '../../layouts/Base.astro'
 import { labels, map, other, posts, type Lang } from '../../lib/posts'
@@ -8,6 +9,7 @@ export function getStaticPaths() {
 }
 const lang = Astro.params.lang as Lang
 const t = labels[lang]
+const showGuide = import.meta.env.DEV && lang === guide.lang
 const entries = (await posts()).filter((p) => p.data.lang === lang)
 ---
 
@@ -15,12 +17,13 @@ const entries = (await posts()).filter((p) => p.data.lang === lang)
   <h1>{t.title}</h1>
   <p class="lead">{t.description}</p>
   <div class="meta">
-    {t.archive} / {entries.length}
+    {t.archive} / {entries.length + Number(showGuide)}
   </div>
+  {showGuide && <PostSummary post={guide} url={guide.url} />}
   {entries.map(({ data }) => (
     <PostSummary post={data} />
   ))}
-  {!entries.length && (
+  {!showGuide && !entries.length && (
     <section>
       <p>{t.empty}</p>
       <a lang={other(lang)} href={link(map, lang, other(lang))}>

@@ -60,6 +60,8 @@ function fixture(t: import('node:test').TestContext) {
           '"><main><h1>Test</h1><article>ok</article></main>',
       )
     }
+    for (const name of ['404.html', '500.html', '503/index.html'])
+      write('dist/' + name, '<meta name="robots" content="noindex">')
     write('dist/favicon.svg', '<svg/>')
     write('dist/release.txt', 'trial\n')
   }

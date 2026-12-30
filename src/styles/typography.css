@@ -1,0 +1,79 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter/wght-italic.css';
+@import '@fontsource-variable/literata';
+@import '@fontsource-variable/literata/wght-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+:root {
+  --sans: 'Inter Variable', system-ui, sans-serif;
+  --serif: 'Literata Variable', Georgia, serif;
+  --fixed: 'IBM Plex Mono', ui-monospace, monospace;
+  --mono: 500 0.82rem/1.6 var(--fixed);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font: 700 1rem/1.25 var(--serif);
+  text-wrap: balance;
+  margin: 1.5em 0 0.6em;
+}
+h1 {
+  font-size: clamp(1.85rem, 5vw, 2.85rem);
+  margin-top: 0.4em;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: clamp(1.35rem, 3vw, 1.65rem);
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 1.16rem;
+}
+.meta,
+time,
+figcaption {
+  font: var(--mono);
+  color: var(--muted);
+}
+.reading-time,
+pre,
+code,
+kbd,
+samp {
+  font: 400 0.9em/1.6 var(--fixed);
+}
+.reading-time,
+pre code {
+  font-size: inherit;
+}
+.ordinal {
+  font: 800 1em/1 var(--serif);
+}
+.stat {
+  font: italic 700 1.4em/1.2 var(--serif);
+}
+blockquote,
+.epigraph {
+  font: italic 400 1.16rem/1.55 var(--serif);
+}
+blockquote {
+  margin: 2rem 0;
+  padding-left: 1.2rem;
+  border-left: 3px solid var(--accent);
+}
+.epigraph {
+  max-width: 28em;
+  margin: 2rem 0 2rem auto;
+  text-align: right;
+}
+.dropcap::first-letter {
+  float: left;
+  font: 800 3.8rem/0.95 var(--serif);
+  margin: 0.04em 0.12em 0 0;
+  color: var(--accent);
+}

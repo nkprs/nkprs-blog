@@ -78,10 +78,16 @@ function mount(host: HTMLElement) {
     link.addEventListener('pointerleave', home, options)
     mouse.addEventListener('change', home, options)
   }
-  const resize = new ResizeObserver(() => {
+  function invalidate() {
     dirty = true
     schedule()
-  })
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener(
+    'change',
+    invalidate,
+    options,
+  )
+  const resize = new ResizeObserver(invalidate)
   resize.observe(link)
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
@@ -112,7 +118,10 @@ function mount(host: HTMLElement) {
   )
   canvas.addEventListener('webglcontextrestored', schedule, options)
   document.fonts
-    .load('700 48px Playfair', link.textContent!)
+    .load(
+      getComputedStyle(link).fontWeight + ' 48px Playfair',
+      link.textContent!,
+    )
     .then((faces) => {
       loaded = faces.length > 0 && !controller.signal.aborted
       schedule()

@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+  --paper: #f8f7f4;
+  --ink: #191919;
+  --muted: #73716c;
+  --line: #d6d3cc;
+  --green: #096552;
+  --brick: #a32d24;
+  --accent: var(--green);
+
+  --draft-bg: #fff1ce;
+  --draft-text: #78460a;
+  --draft-border: #e8ca85;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #141414;
+    --ink: #e8e6e1;
+    --muted: #96938d;
+    --line: #383735;
+    --green: #73c5aa;
+    --brick: #e16b60;
+
+    --draft-bg: #352a18;
+    --draft-text: #f1ce88;
+    --draft-border: #785c2b;
+  }
+}
+
+:root[data-accent='brick'] {
+  --accent: var(--brick);
+}

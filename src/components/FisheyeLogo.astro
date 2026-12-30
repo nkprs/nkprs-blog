@@ -23,10 +23,11 @@ const { href, label = 'nkprs.blog', follow = true } = Astro.props
   @font-face {
     font-family: Playfair;
     src: url('../logo/playfair.woff2') format('woff2');
-    font-weight: 700;
+    font-weight: 900;
     font-display: swap;
   }
   fisheye-logo {
+    display: block;
     flex: 1;
     min-width: 0;
     container-type: inline-size;
@@ -36,7 +37,7 @@ const { href, label = 'nkprs.blog', follow = true } = Astro.props
     position: relative;
     text-align: center;
     font:
-      700 17cqw/1.45 Playfair,
+      900 17cqw/1.45 Playfair,
       Georgia,
       serif;
     font-synthesis: none;

@@ -32,6 +32,20 @@ function postLinks() {
 }
 
 export default defineConfig({
+  integrations: [
+    {
+      name: 'local-styleguide',
+      hooks: {
+        'astro:config:setup': ({ command, injectRoute }) => {
+          if (command === 'dev')
+            injectRoute({
+              pattern: '/styleguide',
+              entrypoint: './src/styleguide.astro',
+            })
+        },
+      },
+    },
+  ],
   cacheDir: './.astro/cache',
   vite: {
     define: { 'import.meta.env.BLOG_ROBOTS': JSON.stringify(robots) },

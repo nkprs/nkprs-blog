@@ -1,0 +1,38 @@
+---
+import '../styles/article.css'
+import DraftBadge from '../components/DraftBadge.astro'
+import Base from './Base.astro'
+import { labels, map, formatDate, type Lang } from '../lib/posts'
+import { link } from '../lib/paths.ts'
+interface Props {
+  post: {
+    lang: Lang
+    title: string
+    description: string
+    slug: string
+    date: string
+    tags: readonly string[]
+    draft: boolean
+  }
+  minutes: number
+  translated?: string
+}
+const { post, minutes, translated } = Astro.props
+const { lang, title, description, slug, date, tags, draft } = post
+---
+
+<Base {lang} {title} {description} {slug} {translated}>
+  <a href={link(map, lang, lang)}>← {labels[lang].back}</a>
+  <article>
+    {draft && <DraftBadge {lang} />}
+    <div class="meta">
+      <time datetime={date}>{formatDate(date, lang)}</time> · {tags.join(' / ')}{' '}
+      ·{' '}
+      <span class="reading-time">
+        {minutes} {lang === 'ru' ? 'мин чтения' : 'min read'}
+      </span>
+    </div>
+    <h1>{title}</h1>
+    <slot />
+  </article>
+</Base>

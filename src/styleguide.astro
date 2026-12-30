@@ -1,0 +1,289 @@
+---
+import Article from './layouts/Article.astro'
+import DraftBadge from './components/DraftBadge.astro'
+import { guide } from './lib/styleguide'
+const sections = ['Шрифты', 'Палитра', 'Управление', 'Вёрстка']
+const colors = ['paper', 'ink', 'muted', 'line', 'green', 'brick']
+---
+
+<Article post={guide} minutes={2}>
+  <p>{guide.description}</p>
+  <nav id="top" aria-label="Оглавление">
+    {sections.map((title, i) => (
+      <a href={'#s' + i}>{title}</a>
+    ))}
+  </nav>
+  <section id="s0">
+    <h2>
+      <span class="ordinal">01</span> Шрифты
+    </h2>
+    <p class="meta">Playfair Display · 900 · логотип</p>
+    <h3 class="sample">Как устроена книжная полоса</h3>
+    <p class="meta">Literata · 700 · заголовок статьи</p>
+    <p>
+      На полях старой книги остаются следы чтения. Кто-то подчеркнул карандашом
+      строку, загнул уголок страницы и поставил вопросительный знак напротив
+      особенно смелой мысли.
+    </p>
+    <p class="meta">Inter · 400 · основной текст</p>
+    <blockquote>
+      Хорошее поле оставляет читателю место для собственного голоса.
+    </blockquote>
+    <p class="meta">Literata · 400 Italic · цитата</p>
+    <div class="strip">
+      <span class="ordinal">№ 12</span>
+      <span class="stat">48 %</span>
+    </div>
+    <p class="meta">Literata · 800 / 700 Italic · номера и акцентные цифры</p>
+    <p class="meta">
+      <time datetime="2026-12-30">30 декабря 2026 г.</time> · Типографика ·{' '}
+      <span class="reading-time">4 мин чтения</span>
+    </p>
+    <pre><code>article &#123; max-width: 70ch; &#125;</code></pre>
+    <p class="meta">IBM Plex Mono · 500 / 400 · метаданные и код</p>
+  </section>
+  <section id="s1">
+    <h2>
+      <span class="ordinal">02</span> Палитра
+    </h2>
+    <label>
+      Акцент{' '}
+      <select id="accent">
+        <option value="green">Зелёный</option>
+        <option value="brick">Кирпичный</option>
+      </select>
+    </label>
+    <p>
+      Тема следует системной настройке.{' '}
+      <a href="#s2">Посмотреть элементы управления ↓</a>
+    </p>
+    <ul class="palette">
+      {colors.map((color) => (
+        <li>
+          <span style={'background:var(--' + color + ')'}></span>
+          <code>--{color}</code>
+          <output data-color={color}></output>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section id="s2">
+    <h2>
+      <span class="ordinal">03</span> Управление
+    </h2>
+    <form role="search">
+      <label for="query">Поиск по разделам каталога</label>
+      <div class="search">
+        <input
+          id="query"
+          type="search"
+          placeholder="Например, шрифты"
+          required
+        />
+        <button>Найти</button>
+      </div>
+      <p role="status"></p>
+    </form>
+    <label>
+      <input type="checkbox" checked id="show" /> Показать подписи шрифтов
+    </label>
+    <details>
+      <summary>Как проверить тёмную тему?</summary>
+      <p>
+        Измени оформление системы, оставив эту вкладку открытой. Цвета страницы
+        и логотипа обновятся вместе.
+      </p>
+    </details>
+    <DraftBadge lang="ru" />
+    <nav aria-label="Разделы каталога">
+      {sections.map((title, i) => (
+        <a aria-label={title} href={'#s' + i}>
+          {i + 1}
+        </a>
+      ))}
+    </nav>
+  </section>
+  <section id="s3">
+    <h2>
+      <span class="ordinal">04</span> Вёрстка
+    </h2>
+
+    <p class="epigraph">
+      На обороте титульного листа мелким кеглем набрана целая история книги.
+    </p>
+    <p class="dropcap">
+      В старой типографии наборщик брал из кассы одну литеру за другой. Строка
+      складывалась на верстатке, а пробелы между словами заполняли шпации.
+      <sup>
+        <a href="#note" id="ref">
+          1
+        </a>
+      </sup>
+    </p>
+    <figure>
+      <table>
+        <thead>
+          <tr>
+            <th>Элемент</th>
+            <th>Гарнитура</th>
+            <th>Вес</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Заголовок</td>
+            <td>Literata</td>
+            <td>700</td>
+          </tr>
+          <tr>
+            <td>Текст</td>
+            <td>Inter</td>
+            <td>400</td>
+          </tr>
+          <tr>
+            <td>Дата</td>
+            <td>IBM Plex Mono</td>
+            <td>500</td>
+          </tr>
+        </tbody>
+      </table>
+      <figcaption>Таблица 1. Гарнитуры одной полосы</figcaption>
+    </figure>
+    <p class="ornament" aria-hidden="true">
+      ⁂
+    </p>
+    <aside id="note">
+      <a href="#ref" aria-label="К сноске в тексте">
+        1 ↑
+      </a>{' '}
+      Шпация — тонкий пробельный материал для ручного набора.
+    </aside>
+  </section>
+  <hr />
+  <a href="#top">↑ К оглавлению</a>
+</Article>
+<script>
+  const root = document.documentElement
+  const accent = document.querySelector<HTMLSelectElement>('#accent')!
+  accent.onchange = () => {
+    root.dataset.accent = accent.value
+  }
+  function updateColors() {
+    const style = getComputedStyle(root)
+    for (const el of document.querySelectorAll<HTMLOutputElement>(
+      '[data-color]',
+    ))
+      el.value = style
+        .getPropertyValue('--' + el.dataset.color)
+        .trim()
+        .toUpperCase()
+  }
+  updateColors()
+  matchMedia('(prefers-color-scheme: dark)').addEventListener(
+    'change',
+    updateColors,
+  )
+  const show = document.querySelector<HTMLInputElement>('#show')!
+  show.onchange = () => {
+    for (const tag of document.querySelectorAll<HTMLElement>('#s0 > p.meta'))
+      tag.hidden = !show.checked
+  }
+  const query = document.querySelector<HTMLInputElement>('#query')!
+  const status = document.querySelector<HTMLElement>('[role=status]')!
+  document.querySelector('form')!.onsubmit = (e) => {
+    e.preventDefault()
+    const term = query.value.trim().toLowerCase()
+    const found =
+      term &&
+      Array.from(document.querySelectorAll('#top a')).find((a) =>
+        a.textContent?.toLowerCase().includes(term),
+      )
+    status.textContent = found
+      ? ''
+      : 'Раздел не найден. Попробуй другое название.'
+    if (found instanceof HTMLAnchorElement) found.click()
+  }
+</script>
+<style>
+  .strip,
+  nav,
+  .search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+  }
+  .strip {
+    justify-content: space-between;
+  }
+  nav {
+    justify-content: center;
+    padding: 0.85rem 0;
+  }
+  section {
+    border-top: 1px solid var(--ink);
+    padding: 1.6rem 0 2.4rem;
+    scroll-margin-top: 1rem;
+  }
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0 0 1.6rem;
+  }
+  .ordinal {
+    color: var(--accent);
+    font-size: 1.5em;
+  }
+  .sample {
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    margin: 0.5em 0;
+  }
+  #s0 > p.meta {
+    font-size: 0.76rem;
+    margin-top: 0.4rem;
+  }
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  li span {
+    grid-column: 1/-1;
+    height: 4rem;
+    border: 1px solid var(--line);
+    margin-bottom: 0.4rem;
+  }
+  output {
+    font: var(--mono);
+  }
+  .search {
+    margin-top: 0.5rem;
+    gap: 0.5rem;
+  }
+  .search input {
+    flex: 1;
+    min-width: 6em;
+  }
+  details,
+  figure {
+    margin: 1.6rem 0;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+  }
+  .ornament {
+    text-align: center;
+    font-size: 1.6rem;
+  }
+  aside,
+  table {
+    font-size: 0.9rem;
+  }
+</style>

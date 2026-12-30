@@ -37,7 +37,7 @@ function inventory(
 const modulePath = /^_astro\/[\w-][\w.-]*\.js$/
 const imagePath = /^_astro\/[\w-][\w.-]*\.(png|jpe?g|avif|webp)$/
 
-function checkPage(data: Buffer, url: string, used: Set<string>) {
+function checkPage(data: Buffer, url: string | null, used: Set<string>) {
   const canonical: string[] = []
   const policies: string[] = []
   function visit(node: DefaultTreeAdapterMap['node']) {
@@ -68,8 +68,8 @@ function checkPage(data: Buffer, url: string, used: Set<string>) {
     if ('childNodes' in node) node.childNodes.forEach(visit)
   }
   visit(parse(data.toString()))
-  assert.deepEqual(canonical, [url])
-  assert.deepEqual(policies, [robots])
+  assert.deepEqual(canonical, url ? [url] : [])
+  assert.deepEqual(policies, [url ? robots : 'noindex'])
 }
 
 function validate() {
@@ -88,7 +88,8 @@ function validate() {
   const pages = ['', 'ru/', 'en/', ...routes].map(
     (route) => route + 'index.html',
   )
-  const required = new Set([...pages, 'favicon.svg', 'release.txt'])
+  const errors = ['404.html', '500.html', '503/index.html']
+  const required = new Set([...pages, ...errors, 'favicon.svg', 'release.txt'])
   if (site === 'https://nkprs.ru') {
     required.add('CNAME')
     assert.equal(fs.readFileSync('dist/CNAME', 'utf8'), 'nkprs.ru\n')
@@ -111,11 +112,14 @@ function validate() {
         'localhost:4321',
       ])
         assert(!bytes.includes(forbidden))
+      if (errors.includes(name)) checkPage(bytes, null, used)
       if (pages.includes(name))
         checkPage(bytes, site + base + name.slice(0, -10), used)
     },
     (dir) =>
-      dir === '_astro' || pages.some((name) => name.startsWith(dir + '/')),
+      dir === '_astro' ||
+      dir === '503' ||
+      pages.some((name) => name.startsWith(dir + '/')),
   )
   for (const name of required) assert(Object.hasOwn(hashes, name))
   assert.deepEqual(used, linkedAssets)

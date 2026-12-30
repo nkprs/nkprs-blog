@@ -7,7 +7,7 @@ img {
 pre {
   overflow-x: auto;
   padding: 1rem;
-  border-radius: 0.6rem;
+  border: 1px solid var(--line);
   font-size: 0.87rem;
 }
 article {

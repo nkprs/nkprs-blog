@@ -1,10 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content'
-import '../../../styles/article.css'
-import DraftBadge from '../../../components/DraftBadge.astro'
-import Base from '../../../layouts/Base.astro'
-import { labels, map, posts, formatDate } from '../../../lib/posts'
-import { link } from '../../../lib/paths.ts'
+import Article from '../../../layouts/Article.astro'
+import { posts } from '../../../lib/posts'
 export async function getStaticPaths() {
   const entries = await posts()
   return entries.map((post) => {
@@ -20,18 +17,11 @@ interface Props {
   translated?: string
 }
 const { post, translated } = Astro.props
-const { lang, title, description, slug, date, tags, draft } = post.data
+const words = post.body?.match(/[\p{L}\p{N}]+/gu)?.length ?? 0
+const minutes = Math.max(1, Math.ceil(words / 200))
 const { Content } = await render(post)
 ---
 
-<Base {lang} {title} {description} {slug} {translated}>
-  <a href={link(map, lang, lang)}>← {labels[lang].back}</a>
-  <article>
-    {draft && <DraftBadge {lang} />}
-    <div class="meta">
-      <time datetime={date}>{formatDate(date, lang)}</time> · {tags.join(' / ')}
-    </div>
-    <h1>{title}</h1>
-    <Content />
-  </article>
-</Base>
+<Article post={post.data} {minutes} {translated}>
+  <Content />
+</Article>

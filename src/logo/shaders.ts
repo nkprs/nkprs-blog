@@ -36,7 +36,8 @@ void main(){
   vec3 color = mix(ink,vec3(.52,.28,.09),edge*optics.w);
   color *= 1.-extras.x*edge;
   if(extras.z>0.) color += extras.z*(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5);
-  vec3 rgb = a-(1.-color)*coverage;
+  // Light ink adds color on dark paper. Dark ink subtracts it on light paper.
+  vec3 rgb = ink.r > .5 ? color*coverage : a-(1.-color)*coverage;
   float glow = extras.y*(1.-a)*blur(p,5.*stepUV);
   gl_FragColor = vec4(rgb+glow*vec3(1.,.55,.18),a+glow);
 }`

@@ -28,7 +28,7 @@ try {
   async function waitForLogo() {
     await page.waitForLoadState('networkidle')
     await page.evaluate(async () => {
-      if (!(await document.fonts.load('700 48px Playfair')).length)
+      if (!(await document.fonts.load('900 48px Playfair')).length)
         throw Error('Missing Playfair')
     })
   }
@@ -115,6 +115,37 @@ try {
       assert.equal(page.url(), origin + feed)
       await waitForLogo()
     }
+  }
+  const errors = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 720 },
+  })
+  for (const [path, code] of [
+    ['ru/posts/missing/unknown/', 404],
+    ['500.html', 500],
+    ['503/', 503],
+  ] as const) {
+    const response = await errors.goto(origin + base + path)
+    assert.equal(response?.status(), code === 404 ? 404 : 200, path)
+    assert.equal(
+      await errors.locator('h1 .ordinal').textContent(),
+      String(code),
+    )
+    assert.equal(
+      await errors.locator('meta[name=robots]').getAttribute('content'),
+      'noindex',
+    )
+    assert.deepEqual(
+      await errors
+        .locator('nav a')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      languages.map((lang) => base + lang + '/'),
+    )
+    assert(
+      await errors.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
   }
   assert.deepEqual(failures, [])
   console.log('Chrome 320–1440px OK', base, routes.size, 'pages')
