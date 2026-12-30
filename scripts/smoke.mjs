@@ -2,8 +2,8 @@ import { preview } from 'astro'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 
-const base = process.env.BLOG_BASE ?? '/nkprs-blog/'
-const site = process.env.BLOG_SITE ?? 'http://localhost:4321'
+import { profile } from '../src/lib/profile.mjs'
+const { site, base, robots } = profile()
 const server = await preview({ server: { host: '127.0.0.1', port: 4382 } })
 let browser
 try {
@@ -30,7 +30,7 @@ try {
   )
   assert.equal(
     await page.locator('meta[name=robots]').getAttribute('content'),
-    'noindex',
+    robots,
   )
   await page
     .locator('article img')

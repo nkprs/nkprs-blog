@@ -26,7 +26,10 @@ const paired = !slug || !!translated
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
+    <meta
+      name="robots"
+      content={import.meta.env.DEV ? 'noindex' : import.meta.env.BLOG_ROBOTS}
+    />
     <title>{title} · nkprs</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />

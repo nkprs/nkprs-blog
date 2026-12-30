@@ -3,8 +3,8 @@ import { unified } from '@astrojs/markdown-remark'
 import { visit } from 'unist-util-visit'
 import { targets, link } from './src/lib/paths.mjs'
 
-const site = process.env.BLOG_SITE ?? 'http://localhost:4321'
-const base = process.env.BLOG_BASE ?? '/nkprs-blog/'
+import { profile } from './src/lib/profile.mjs'
+const { site, base, robots } = profile()
 const map = targets(site, base)
 
 function postLinks() {
@@ -27,7 +27,10 @@ function postLinks() {
 
 export default defineConfig({
   cacheDir: './.astro/cache',
-  vite: { cacheDir: './.astro/vite' },
+  vite: {
+    define: { 'import.meta.env.BLOG_ROBOTS': JSON.stringify(robots) },
+    cacheDir: './.astro/vite',
+  },
   site,
   base,
   output: 'static',
