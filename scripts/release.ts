@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { parse, type DefaultTreeAdapterMap } from 'parse5'
-import { profile } from '../src/lib/profile.mjs'
+import { profile } from '../src/lib/profile.ts'
 
 const { site, base, robots } = profile()
 const { ROUTES, RELEASE, FILES, GITHUB_OUTPUT } = process.env

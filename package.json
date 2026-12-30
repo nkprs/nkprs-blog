@@ -6,11 +6,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && tsc --noEmit",
     "test": "node --test",
-    "smoke": "node scripts/smoke.mjs",
-    "format": "prettier --write src scripts test astro.config.mjs",
-    "format:check": "prettier --check src scripts test astro.config.mjs"
+    "format": "prettier --write src scripts test astro.config.ts prettier.config.ts",
+    "format:check": "prettier --check src scripts test astro.config.ts prettier.config.ts",
+    "test:e2e": "node scripts/e2e.ts",
+    "validate": "npm run format:check && npm run check && npm test"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",

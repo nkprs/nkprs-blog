@@ -1,4 +1,4 @@
-export function profile(env = process.env) {
+export function profile(env: Record<string, string | undefined> = process.env) {
   const site = env.BLOG_SITE ?? 'http://localhost:4321'
   const base = env.BLOG_BASE ?? '/nkprs-blog/'
   const mode = env.BLOG_MODE ?? 'preview'

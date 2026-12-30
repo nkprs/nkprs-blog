@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
+import { preview } from 'astro'
+import { chromium } from 'playwright-core'
+import { profile } from '../src/lib/profile.ts'
+import { languages } from '../src/lib/paths.ts'
+
+const { site, base, robots } = profile()
+const routes = new Set(
+  readdirSync('dist', { recursive: true, encoding: 'utf8' })
+    .filter((name) => /(^|\/)index\.html$/.test(name))
+    .map((name) => base + name.slice(0, -'index.html'.length)),
+)
+const server = await preview({ server: { host: '127.0.0.1', port: 4382 } })
+let browser
+try {
+  browser = await chromium.launch({ channel: 'chrome' })
+  const page = await browser.newPage()
+  page.setDefaultTimeout(5000)
+  const origin = 'http://127.0.0.1:' + server.port
+  const failures: string[] = []
+  page.on('response', (r) => {
+    if (r.status() >= 400) failures.push(r.status() + ' ' + r.url())
+  })
+  page.on('requestfailed', (r) => failures.push(r.url()))
+  page.on('pageerror', (error) => failures.push(error.message))
+
+  async function checkPage(route: string) {
+    const url = origin + route
+    assert.equal((await page.goto(url))?.status(), 200, url)
+    assert.equal(page.url(), url)
+    assert.equal(await page.locator('main h1').count(), 1, url)
+    assert.equal(
+      await page.locator('link[rel=canonical]').getAttribute('href'),
+      site + route,
+      url,
+    )
+    assert.equal(
+      await page.locator('meta[name=robots]').getAttribute('content'),
+      robots,
+      url,
+    )
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 812 })
+      await page.locator('main img').evaluateAll(async (images) => {
+        await Promise.all(
+          images.map(async (img) => {
+            if (!(img instanceof HTMLImageElement))
+              throw Error('Expected an image')
+            img.loading = 'eager'
+            await img.decode()
+          }),
+        )
+      })
+      const fits = await page.evaluate(() => {
+        const root = document.documentElement
+        return root.scrollWidth <= root.clientWidth
+      })
+      assert(fits, url + ' overflows at ' + width + 'px')
+    }
+  }
+
+  await checkPage(base)
+  for (const lang of languages) {
+    const feed = base + lang + '/'
+    const other = lang === 'ru' ? 'en' : 'ru'
+    const alternate = base + other + '/'
+    await page.goto(origin + base)
+    await page.locator('main a[href="' + feed + '"]').click()
+    assert.equal(page.url(), origin + feed)
+    await checkPage(feed)
+    const articles = await page
+      .locator('main section h2 a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+    const expected = [...routes].filter((route) =>
+      route.startsWith(feed + 'posts/'),
+    )
+    assert.deepEqual(articles.sort(), expected.sort())
+    await page.locator('nav a').click()
+    assert.equal(page.url(), origin + alternate)
+
+    for (const route of expected) {
+      await checkPage(route)
+      assert.equal(await page.locator('article h1').count(), 1)
+      const translation = alternate + route.slice(feed.length)
+      const paired = routes.has(translation)
+      assert.equal(await page.locator('link[hreflang]').count(), paired ? 2 : 0)
+      assert.equal(await page.locator('nav a').count(), paired ? 1 : 0)
+      if (paired) {
+        await page.locator('nav a').click()
+        assert.equal(page.url(), origin + translation)
+        await page.locator('nav a').click()
+        assert.equal(page.url(), origin + route)
+      }
+      await page.locator('main > a').click()
+      assert.equal(page.url(), origin + feed)
+    }
+  }
+  assert.deepEqual(failures, [])
+  console.log('Chrome 375px / 1280px OK', base, routes.size, 'pages')
+} finally {
+  await browser?.close()
+  await server.stop()
+}

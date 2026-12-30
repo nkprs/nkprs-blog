@@ -2,7 +2,7 @@
 import PostSummary from '../../components/PostSummary.astro'
 import Base from '../../layouts/Base.astro'
 import { labels, map, other, posts, type Lang } from '../../lib/posts'
-import { link, languages } from '../../lib/paths.mjs'
+import { link, languages } from '../../lib/paths.ts'
 export function getStaticPaths() {
   return languages.map((lang) => ({ params: { lang } }))
 }

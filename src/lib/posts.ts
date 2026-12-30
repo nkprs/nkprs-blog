@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content'
 import ru from '../i18n/ru.json'
 import en from '../i18n/en.json'
-import { targets } from './paths.mjs'
+import { targets } from './paths.ts'
 
 export const labels = { ru, en }
 export type Lang = keyof typeof labels

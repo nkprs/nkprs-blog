@@ -4,7 +4,7 @@ import '../../../styles/article.css'
 import DraftBadge from '../../../components/DraftBadge.astro'
 import Base from '../../../layouts/Base.astro'
 import { labels, map, posts, formatDate } from '../../../lib/posts'
-import { link } from '../../../lib/paths.mjs'
+import { link } from '../../../lib/paths.ts'
 export async function getStaticPaths() {
   const entries = await posts()
   return entries.map((post) => {

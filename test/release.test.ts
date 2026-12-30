@@ -13,17 +13,17 @@ const env = {
   RELEASE: 'trial',
 }
 
-function fixture(t) {
+function fixture(t: import('node:test').TestContext) {
   const cwd = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'publish-')),
   )
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }))
-  const file = (name) => path.join(cwd, name)
-  function write(name, data) {
+  const file = (name: string) => path.join(cwd, name)
+  function write(name: string, data: string) {
     fs.mkdirSync(path.dirname(file(name)), { recursive: true })
     fs.writeFileSync(file(name), data)
   }
-  function run(command, args, fail = false, extra = {}) {
+  function run(command: string, args: string[], fail = false, extra = {}) {
     const result = spawnSync(command, args, {
       cwd,
       encoding: 'utf8',
@@ -49,7 +49,7 @@ function fixture(t) {
       fail,
       extra,
     )
-  function build(profile = env) {
+  function build(profile: Pick<typeof env, 'BLOG_SITE' | 'BLOG_BASE'> = env) {
     for (const route of ['', 'ru/', 'en/', 'ru/posts/test/']) {
       write(
         'dist/' + route + 'index.html',

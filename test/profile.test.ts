@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { profile } from '../src/lib/profile.mjs'
+import { profile } from '../src/lib/profile.ts'
 test('indexing requires explicit production opt-in', () => {
   assert.equal(profile({}).robots, 'noindex')
   assert.throws(() => profile({ BLOG_INDEX: 'true' }))

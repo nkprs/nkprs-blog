@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { targets, href, address, link } from '../src/lib/paths.mjs'
+import { targets, href, address, link } from '../src/lib/paths.ts'
 test('base occurs exactly once', () => {
   for (const base of ['/', '/nkprs-blog/']) {
     const map = targets('https://nkprs.github.io', base)

@@ -2,7 +2,7 @@
 import DraftBadge from './DraftBadge.astro'
 import type { CollectionEntry } from 'astro:content'
 import { formatDate, map } from '../lib/posts'
-import { link } from '../lib/paths.mjs'
+import { link } from '../lib/paths.ts'
 interface Props {
   post: CollectionEntry<'posts'>['data']
 }
