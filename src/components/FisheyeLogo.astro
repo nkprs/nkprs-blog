@@ -1,0 +1,68 @@
+---
+interface Props {
+  href: string
+  label?: string
+  follow?: boolean
+}
+const { href, label = 'nkprs.blog', follow = true } = Astro.props
+---
+
+<fisheye-logo data-follow={String(follow)}>
+  <a href={href}>
+    <span>
+      {label}
+      <i></i>
+    </span>
+    <canvas aria-hidden="true"></canvas>
+  </a>
+</fisheye-logo>
+<script>
+  import '../logo/logo'
+</script>
+<style>
+  @font-face {
+    font-family: Playfair;
+    src: url('../logo/playfair.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+  }
+  fisheye-logo {
+    flex: 1;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  a {
+    display: block;
+    position: relative;
+    text-align: center;
+    font:
+      700 17cqw/1.45 Playfair,
+      Georgia,
+      serif;
+    font-synthesis: none;
+    font-kerning: normal;
+    letter-spacing: 0;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  i {
+    display: inline-block;
+    width: 0;
+    height: 0;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  a[data-ready] canvas {
+    visibility: visible;
+  }
+  a[data-ready] span {
+    opacity: 0;
+  }
+</style>

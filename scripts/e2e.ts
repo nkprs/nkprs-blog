@@ -25,6 +25,13 @@ try {
   page.on('requestfailed', (r) => failures.push(r.url()))
   page.on('pageerror', (error) => failures.push(error.message))
 
+  async function waitForLogo() {
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(async () => {
+      if (!(await document.fonts.load('700 48px Playfair')).length)
+        throw Error('Missing Playfair')
+    })
+  }
   async function checkPage(route: string) {
     const url = origin + route
     assert.equal((await page.goto(url))?.status(), 200, url)
@@ -40,7 +47,8 @@ try {
       robots,
       url,
     )
-    for (const width of [375, 1280]) {
+    await waitForLogo()
+    for (const width of [320, 375, 1280, 1440]) {
       await page.setViewportSize({ width, height: 812 })
       await page.locator('main img').evaluateAll(async (images) => {
         await Promise.all(
@@ -66,8 +74,10 @@ try {
     const other = lang === 'ru' ? 'en' : 'ru'
     const alternate = base + other + '/'
     await page.goto(origin + base)
+    await waitForLogo()
     await page.locator('main a[href="' + feed + '"]').click()
     assert.equal(page.url(), origin + feed)
+    await waitForLogo()
     await checkPage(feed)
     const articles = await page
       .locator('main section h2 a')
@@ -76,8 +86,10 @@ try {
       route.startsWith(feed + 'posts/'),
     )
     assert.deepEqual(articles.sort(), expected.sort())
+    await waitForLogo()
     await page.locator('nav a').click()
     assert.equal(page.url(), origin + alternate)
+    await waitForLogo()
 
     for (const route of expected) {
       await checkPage(route)
@@ -87,17 +99,25 @@ try {
       assert.equal(await page.locator('link[hreflang]').count(), paired ? 2 : 0)
       assert.equal(await page.locator('nav a').count(), paired ? 1 : 0)
       if (paired) {
+        await waitForLogo()
         await page.locator('nav a').click()
         assert.equal(page.url(), origin + translation)
+        await waitForLogo()
         await page.locator('nav a').click()
         assert.equal(page.url(), origin + route)
       }
+      await waitForLogo()
+      await page.getByRole('link', { name: 'nkprs.blog', exact: true }).click()
+      assert.equal(page.url(), origin + feed)
+      await waitForLogo()
+      await checkPage(route)
       await page.locator('main > a').click()
       assert.equal(page.url(), origin + feed)
+      await waitForLogo()
     }
   }
   assert.deepEqual(failures, [])
-  console.log('Chrome 375px / 1280px OK', base, routes.size, 'pages')
+  console.log('Chrome 320–1440px OK', base, routes.size, 'pages')
 } finally {
   await browser?.close()
   await server.stop()

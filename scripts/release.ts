@@ -34,6 +34,12 @@ function inventory(
   return hashes
 }
 
+// Review the compiled module before updating this digest (shasum -a 256 dist/_astro/*.js).
+const logoModule =
+  /^_astro\/FisheyeLogo\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/
+const logoDigest =
+  'b3ff18cee51125f1cbfd4537f50d2dad51f449a9bafc82cbc6f9ab8d62f05a60'
+
 function checkPage(data: Buffer, url: string, used: Set<string>) {
   const canonical: string[] = []
   const policies: string[] = []
@@ -41,7 +47,15 @@ function checkPage(data: Buffer, url: string, used: Set<string>) {
     if ('tagName' in node) {
       const tag = node.tagName.toLowerCase()
       const attrs = Object.fromEntries(node.attrs.map((a) => [a.name, a.value]))
-      assert(!['script', 'iframe', 'object', 'embed', 'template'].includes(tag))
+      if (tag === 'script') {
+        assert.equal(attrs.type, 'module')
+        assert(attrs.src?.startsWith(base))
+        const name = attrs.src.slice(base.length)
+        assert(logoModule.test(name))
+        assert.equal(node.childNodes.length, 0)
+        used.add(name)
+      }
+      assert(!['iframe', 'object', 'embed', 'template'].includes(tag))
       assert(!Object.keys(attrs).some((key) => /^on/i.test(key)))
       if (tag === 'link' && attrs.rel === 'canonical')
         canonical.push(attrs.href)
@@ -85,7 +99,21 @@ function validate() {
   const hashes = inventory(
     'dist',
     (name, bytes) => {
-      if (/^_astro\/[\w-][\w.-]*\.(png|jpe?g|avif|webp)$/.test(name))
+      if (logoModule.test(name)) {
+        assert.equal(
+          createHash('sha256').update(bytes).digest('hex'),
+          logoDigest,
+        )
+        media.add(name)
+      } else if (/^_astro\/playfair\.[\w-]+\.woff2$/.test(name)) {
+        assert(
+          bytes.equals(
+            fs.readFileSync(
+              new URL('../src/logo/playfair.woff2', import.meta.url),
+            ),
+          ),
+        )
+      } else if (/^_astro\/[\w-][\w.-]*\.(png|jpe?g|avif|webp)$/.test(name))
         media.add(name)
       else
         assert(

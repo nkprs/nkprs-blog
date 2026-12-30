@@ -5,7 +5,8 @@
   --muted: #52645f;
   --line: #d5dfda;
   background: #f9fbf8;
-  color: #152620;
+  --ink: #152620;
+  color: var(--ink);
   font:
     18px/1.65 system-ui,
     sans-serif;
