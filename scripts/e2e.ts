@@ -47,6 +47,17 @@ try {
       robots,
       url,
     )
+    assert.equal(
+      await page.locator('meta[property="og:image"]').getAttribute('content'),
+      site + route + 'og.png',
+    )
+    await page.evaluate(async (src) => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      if (image.naturalWidth !== 1200 || image.naturalHeight !== 630)
+        throw Error('Invalid OG image')
+    }, route + 'og.png')
     await waitForLogo()
     for (const width of [320, 375, 1280, 1440]) {
       await page.setViewportSize({ width, height: 812 })
@@ -69,8 +80,54 @@ try {
   }
 
   await checkPage(base)
+  const sitemap = await page.request.get(origin + base + 'sitemap.xml')
+  assert.equal(sitemap.status(), 200)
+  const included = [...routes].filter(
+    (route) => !route.endsWith('/pages-check/') && route !== base + '503/',
+  )
+  assert.deepEqual(
+    await page.evaluate(
+      (text) => {
+        const xml = new DOMParser().parseFromString(text, 'application/xml')
+        return Array.from(
+          xml.querySelectorAll('loc'),
+          (el) => el.textContent,
+        ).sort()
+      },
+      await sitemap.text(),
+    ),
+    included.map((route) => site + route).sort(),
+  )
+  const policy = await page.request.get(origin + base + 'robots.txt')
+  assert.equal(policy.status(), 200)
+  assert(
+    (await policy.text()).includes(
+      robots === 'noindex'
+        ? 'Disallow: ' + base
+        : 'Sitemap: ' + site + base + 'sitemap.xml',
+    ),
+  )
   for (const lang of languages) {
     const feed = base + lang + '/'
+    const rss = await page.request.get(origin + feed + 'rss.xml')
+    assert.equal(rss.status(), 200)
+    assert.deepEqual(
+      await page.evaluate(
+        (text) => {
+          const xml = new DOMParser().parseFromString(text, 'application/xml')
+          if (!xml.querySelector('rss > channel')) throw Error('Invalid RSS')
+          return Array.from(
+            xml.querySelectorAll('item > link'),
+            (el) => el.textContent,
+          ).sort()
+        },
+        await rss.text(),
+      ),
+      included
+        .filter((route) => route.startsWith(feed + 'posts/'))
+        .map((route) => site + route)
+        .sort(),
+    )
     const other = lang === 'ru' ? 'en' : 'ru'
     const alternate = base + other + '/'
     await page.goto(origin + base)

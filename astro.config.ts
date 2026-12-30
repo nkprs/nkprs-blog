@@ -48,6 +48,7 @@ export default defineConfig({
   ],
   cacheDir: './.astro/cache',
   vite: {
+    server: { strictPort: true },
     define: { 'import.meta.env.BLOG_ROBOTS': JSON.stringify(robots) },
     cacheDir: './.astro/vite',
   },

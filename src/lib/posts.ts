@@ -29,3 +29,9 @@ export async function posts() {
       a.data.slug.localeCompare(b.data.slug),
   )
 }
+
+export async function publishedPosts() {
+  return (await posts()).filter(
+    ({ data }) => !data.draft && data.slug !== 'pages-check',
+  )
+}

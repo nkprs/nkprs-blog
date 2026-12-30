@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import files from './release-files.json' with { type: 'json' }
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { parse, type DefaultTreeAdapterMap } from 'parse5'
@@ -88,8 +89,16 @@ function validate() {
   const pages = ['', 'ru/', 'en/', ...routes].map(
     (route) => route + 'index.html',
   )
-  const errors = ['404.html', '500.html', '503/index.html']
-  const required = new Set([...pages, ...errors, 'favicon.svg', 'release.txt'])
+  const { errors } = files
+  const required = new Set([
+    ...pages,
+    ...errors,
+    ...files.static,
+    ...pages.flatMap((page) =>
+      files.perPage.map((file) => page.slice(0, -10) + file),
+    ),
+    'release.txt',
+  ])
   if (site === 'https://nkprs.ru') {
     required.add('CNAME')
     assert.equal(fs.readFileSync('dist/CNAME', 'utf8'), 'nkprs.ru\n')
@@ -99,13 +108,12 @@ function validate() {
   const hashes = inventory(
     'dist',
     (name, bytes) => {
-      if (modulePath.test(name) || imagePath.test(name)) linkedAssets.add(name)
-      else
-        assert(
-          required.has(name) ||
-            /^_astro\/[\w-][\w.-]*\.(css|woff2)$/.test(name),
-          name,
-        )
+      if (!required.has(name)) {
+        const asset = /^_astro\/[\w-][\w.-]*\.(\w+)$/.exec(name)
+        assert(asset && files.assets.includes(asset[1]), name)
+        if (modulePath.test(name) || imagePath.test(name))
+          linkedAssets.add(name)
+      }
       for (const forbidden of [
         'cloudflareinsights.com',
         'BEGIN PRIVATE KEY',
@@ -118,7 +126,7 @@ function validate() {
     },
     (dir) =>
       dir === '_astro' ||
-      dir === '503' ||
+      errors.some((name) => name.startsWith(dir + '/')) ||
       pages.some((name) => name.startsWith(dir + '/')),
   )
   for (const name of required) assert(Object.hasOwn(hashes, name))

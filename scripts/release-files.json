@@ -1,0 +1,12 @@
+{
+  "errors": ["404.html", "500.html", "503/index.html"],
+  "static": [
+    "favicon.svg",
+    "robots.txt",
+    "sitemap.xml",
+    "ru/rss.xml",
+    "en/rss.xml"
+  ],
+  "perPage": ["og.png"],
+  "assets": ["css", "js", "woff2", "png", "jpg", "jpeg", "avif", "webp"]
+}

@@ -60,6 +60,15 @@ function fixture(t: import('node:test').TestContext) {
           '"><main><h1>Test</h1><article>ok</article></main>',
       )
     }
+    for (const route of ['', 'ru/', 'en/', 'ru/posts/test/'])
+      write('dist/' + route + 'og.png', 'png')
+    for (const file of [
+      'robots.txt',
+      'sitemap.xml',
+      'ru/rss.xml',
+      'en/rss.xml',
+    ])
+      write('dist/' + file, 'fixture')
     for (const name of ['404.html', '500.html', '503/index.html'])
       write('dist/' + name, '<meta name="robots" content="noindex">')
     write('dist/favicon.svg', '<svg/>')
