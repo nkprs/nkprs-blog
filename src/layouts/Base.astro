@@ -2,8 +2,8 @@
 import '../styles/global.css'
 import SiteHeader from '../components/SiteHeader.astro'
 import Analytics from '../components/Analytics.astro'
-import { map, other, type Lang } from '../lib/posts'
-import { href, address } from '../lib/paths.mjs'
+import { map as releaseMap, other, type Lang } from '../lib/posts'
+import { href, address, targets } from '../lib/paths.mjs'
 interface Props {
   lang: Lang
   title: string
@@ -14,10 +14,10 @@ interface Props {
 }
 const { lang, title, description, slug, translated, root } = Astro.props
 const base = import.meta.env.BASE_URL
+const site = import.meta.env.DEV ? Astro.url : Astro.site
+const map = import.meta.env.DEV ? targets(Astro.url.origin, base) : releaseMap
 const alt = other(lang)
-const canonical = root
-  ? new URL(href(base), Astro.site)
-  : address(map, lang, slug)
+const canonical = root ? new URL(href(base), site) : address(map, lang, slug)
 const paired = !slug || !!translated
 ---
 
@@ -48,7 +48,7 @@ const paired = !slug || !!translated
           <link
             rel="alternate"
             hreflang="x-default"
-            href={new URL(href(base), Astro.site)}
+            href={new URL(href(base), site)}
           />
         )}
       </>
